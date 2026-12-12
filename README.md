@@ -16,7 +16,7 @@ This mod is part of the Salt and Sacrifice mod port for Salt and Sanctuary. It r
 
 - Pause In Menu: pause while the pause menu is open.
 - Pause In Settings: pause in settings screens opened from the pause menu.
-- Pause In Menu Submenus: pause in inventory tabs and other pause submenus.
+- Pause In Menu Submenus: pause in inventory tabs and other pause submenus. On by default in both games.
 - Pause In All Menus: pause in any inventory-hosted menu. NPC dialogs are controlled separately.
 - Pause In Dialogs: pause in NPC dialogs and modal prompts.
 - Unpause When Equipping: resume the world for one real-time second after equipping, so the
@@ -25,7 +25,7 @@ This mod is part of the Salt and Sacrifice mod port for Salt and Sanctuary. It r
 ## Install
 
 1. Install SaltedBepInEx and check that the game starts through `run_bepinex.sh`.
-2. Copy `amione.SaS1Pauser.dll` into `BepInEx/plugins`.
+2. Copy `amione.SaS1Pauser.dll` into `BepInEx/plugins/SaS1Pauser/`.
 3. Start the game and edit the Pauser rows in Mods, or edit
    `BepInEx/config/amione.SaS1Pauser.cfg`.
 
