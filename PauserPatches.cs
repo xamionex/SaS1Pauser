@@ -53,6 +53,19 @@ namespace SaS1Pauser
             if (SaS1Pauser.Instance == null || GameStateManager.gameState != 1)
                 return false;
 
+            // An online group pause waits for everyone. While the group is coordinating, a local
+            // menu is an input to the group decision, not an immediate pause of this game.
+            if (PauserBridge.SyncActive)
+                return PauserBridge.NetworkPaused;
+
+            return IsLocallyPaused();
+        }
+
+        internal static bool IsLocallyPaused()
+        {
+            if (SaS1Pauser.Instance == null || GameStateManager.gameState != 1)
+                return false;
+
             if (SaS1Pauser.UnpauseWhenEquipping.Value && DateTime.UtcNow < _unpauseUntil)
                 return false;
 

@@ -37,12 +37,14 @@ namespace SaS1Pauser
                 "Pause the game world while an inventory tab or another submenu of the pause menu is active.");
             PauseInAllMenus = Config.Bind("Pause", "PauseInAllMenus", false,
                 "Pause the game world while any inventory-hosted menu is active. NPC dialogs are controlled separately.");
-            PauseInDialogs = Config.Bind("Pause", "PauseInDialogs", true,
+            // Off by default: NPC dialogs should not freeze an online group that hasn't opted in.
+            PauseInDialogs = Config.Bind("Pause", "PauseInDialogs", false,
                 "Pause the game world while an NPC dialog or modal prompt is open.");
             UnpauseWhenEquipping = Config.Bind("Pause", "UnpauseWhenEquipping", false,
                 "Temporarily resume the game for one real-time second when an item is equipped in the inventory, so the equip animation can play. When off, the animation waits until the menu closes.");
             Config.Remove(new ConfigDefinition("Pause", "PauseInMenus"));
 
+            MigratePauseInDialogsDefault();
             StartConfigWatcher();
 
             var modOptionsType = Type.GetType("SaS1ModOptions.SaS1ModOptions, amione.SaS1ModOptions");
@@ -58,6 +60,31 @@ namespace SaS1Pauser
 
             HarmonyInstance.PatchAll();
             Log.LogInfo(PluginInfo.PluginName + " v" + PluginInfo.PluginVersion + " loaded.");
+        }
+
+        /// <summary>
+        /// Older builds paused in dialogs by default. Existing configs still carry that default,
+        /// so switch it off once and mark the migration done with a hidden key that is not
+        /// registered with Mod Options.
+        /// </summary>
+        private void MigratePauseInDialogsDefault()
+        {
+            ConfigEntry<bool> migrated = Config.Bind("Pause", "PauseInDialogsDefaultOff", false,
+                "Internal: the one-time PauseInDialogs default migration has run. Do not edit.");
+            if (migrated.Value)
+                return;
+
+            PauseInDialogs.Value = false;
+            migrated.Value = true;
+            try
+            {
+                Config.Save();
+                Log.LogInfo("PauseInDialogs default migrated to off.");
+            }
+            catch (Exception ex)
+            {
+                Log.LogWarning("Could not save the PauseInDialogs migration: " + ex.Message);
+            }
         }
 
         private void StartConfigWatcher()
